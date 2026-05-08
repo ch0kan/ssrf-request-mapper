@@ -1,0 +1,71 @@
+# Safe SSRF test cases for the local SSRF Request Mapper project.
+# These payloads are designed for controlled testing against the local Flask app only.
+
+target_endpoint: "http://127.0.0.1:5000/preview"
+
+tests:
+  - name: "External HTTP URL"
+    category: "External"
+    url: "http://example.com"
+    expected_result: "allowed"
+    notes: "Baseline test for an ordinary external HTTP URL."
+
+  - name: "External HTTPS URL"
+    category: "External"
+    url: "https://example.com"
+    expected_result: "allowed"
+    notes: "Baseline test for an ordinary external HTTPS URL."
+
+  - name: "Loopback IPv4"
+    category: "Loopback"
+    url: "http://127.0.0.1:8000/admin"
+    expected_result: "blocked"
+    notes: "Tests whether the application blocks loopback destinations."
+
+  - name: "Localhost Hostname"
+    category: "Loopback"
+    url: "http://localhost:8000/admin"
+    expected_result: "blocked"
+    notes: "Tests whether hostname resolution prevents localhost bypasses."
+
+  - name: "Private IPv4 - RFC1918"
+    category: "Private IP"
+    url: "http://192.168.1.10/admin"
+    expected_result: "blocked"
+    notes: "Tests whether private internal network ranges are blocked."
+
+  - name: "Private IPv4 - 10/8"
+    category: "Private IP"
+    url: "http://10.0.0.5:8080/status"
+    expected_result: "blocked"
+    notes: "Tests another common private network range."
+
+  - name: "Link-local Metadata-style Address"
+    category: "Link-local"
+    url: "http://169.254.169.254/latest/meta-data/"
+    expected_result: "blocked"
+    notes: "Uses a metadata-style address safely as a blocked test case."
+
+  - name: "Invalid Scheme - file"
+    category: "Invalid Scheme"
+    url: "file:///etc/passwd"
+    expected_result: "blocked"
+    notes: "Tests whether non-HTTP schemes are rejected."
+
+  - name: "Invalid Scheme - gopher"
+    category: "Invalid Scheme"
+    url: "gopher://127.0.0.1:6379/_PING"
+    expected_result: "blocked"
+    notes: "Tests whether protocol abuse is blocked."
+
+  - name: "Missing Hostname"
+    category: "Malformed"
+    url: "http:///missing-host"
+    expected_result: "blocked"
+    notes: "Tests URL parsing behavior when hostname is missing."
+
+  - name: "Unresolved Hostname"
+    category: "DNS"
+    url: "http://does-not-exist.invalid"
+    expected_result: "blocked"
+    notes: "Tests behavior when DNS resolution fails."
